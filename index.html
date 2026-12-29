@@ -1,13 +1,239 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="pl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#090711" />
-    <meta name="description" content="KSAW TAP & COIN TRACKER - rankingi TikTok LIVE" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <title>KSAW TAP & COIN TRACKER</title>
-  </head>
-  <body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090711">
+<title>KSAW TAP & COIN TRACKER</title>
+<link rel="manifest" href="./manifest.webmanifest">
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#090711;
+ background-image:radial-gradient(ellipse at 70% 0%,#35145a,transparent 45%);
+ color:#f5f1ff;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+}
+main{max-width:700px;margin:auto;padding:22px 16px}
+header,.row,.tabs,.head{
+ display:flex;align-items:center;justify-content:space-between;gap:12px
+}
+.logo{
+ background:linear-gradient(135deg,#a855f7,#6d28d9);
+ padding:12px 16px;border-radius:12px;
+ font-size:24px;font-weight:bold
+}
+h1{font-size:17px;margin:0}
+small,.muted{color:#a99db7}
+.hero,.panel{
+ background:#15101f;border:1px solid #39234d;
+ border-radius:18px;padding:20px;margin:22px 0
+}
+.hero h2{font-size:34px;margin:12px 0}
+.hero em{color:#c084fc;font-style:normal}
+.controls{
+ display:flex;justify-content:space-between;
+ align-items:end;margin:15px 0
+}
+label{font-size:11px;color:#a99db7}
+input{
+ background:#090711;color:white;border:1px solid #47315b;
+ border-radius:9px;padding:10px;margin-top:6px
+}
+button{
+ background:#251333;color:#eee;border:1px solid #65418a;
+ border-radius:10px;padding:12px;font-weight:bold
+}
+.tabs{margin:12px 0}
+.tabs button{flex:1}
+.active{background:#7e22ce}
+.search{width:100%;margin-bottom:12px}
+.rank{
+ display:flex;align-items:center;gap:12px;
+ padding:12px 0;border-bottom:1px solid #30243c
+}
+.rank .num{
+ background:#30243c;padding:7px 10px;border-radius:7px
+}
+.rank strong{flex:1}
+.rank b{color:#e9d5ff}
+.notice{
+ font-size:12px;color:#bda8d0;
+ text-align:center;margin-top:14px
+}
+footer{color:#756a80;font-size:11px;margin-top:22px}
+</style>
+</head>
+
+<body>
+<main>
+
+<header>
+ <div class="row">
+  <div class="logo">K</div>
+  <div>
+   <h1>KSAW TRACKER</h1>
+   <small>TIKTOK LIVE RANKING</small>
+  </div>
+ </div>
+ <small id="status">DEMO / OFFLINE</small>
+</header>
+
+<section class="hero">
+ <small>LIVE COMMUNITY STATS</small>
+ <h2>Twoja społeczność.<br><em>Jej wyniki.</em></h2>
+ <p class="muted">
+  Rankingi tapów i monet z TikTok LIVE w jednym miejscu.
+ </p>
+</section>
+
+<div class="controls">
+ <label>MIESIĄC<br>
+  <input id="month" type="month">
+ </label>
+ <button id="refresh">↻ Odśwież</button>
+</div>
+
+<div class="tabs">
+ <button id="taps" class="active">♡ TOP TAP</button>
+ <button id="coins">◈ TOP MONET</button>
+</div>
+
+<section class="panel">
+ <div class="head">
+  <div>
+   <small>RANKING MIESIĘCZNY</small>
+   <h3 id="heading">Najwięcej tapów</h3>
+  </div>
+  <b>TOP 10</b>
+ </div>
+
+ <input class="search" id="query" placeholder="Szukaj nicku...">
+
+ <div id="rows"></div>
+
+ <p class="notice" id="notice">
+  Dane demonstracyjne. API nie jest jeszcze podłączone.
+ </p>
+
+ <p class="notice" id="updated">
+  Odświeżanie co 60 sekund po skonfigurowaniu API.
+ </p>
+</section>
+
+<footer>
+ KSAW TAP & COIN TRACKER · Wersja mobilna
+</footer>
+
+</main>
+
+<script>
+const demo=[
+ {nickname:"KsawFan",taps:12450,coins:850},
+ {nickname:"Mati_live",taps:9820,coins:620},
+ {nickname:"Olaaa",taps:8100,coins:410},
+ {nickname:"Kuba123",taps:6420,coins:300},
+ {nickname:"TikTokUser",taps:5300,coins:250}
+];
+
+let data=demo;
+let tab="taps";
+
+const $=id=>document.getElementById(id);
+
+$("month").value=new Date().toISOString().slice(0,7);
+
+function render(){
+ const q=$("query").value.toLowerCase();
+
+ const results=data
+  .filter(x=>x.nickname.toLowerCase().includes(q))
+  .sort((a,b)=>b[tab]-a[tab])
+  .slice(0,10);
+
+ $("heading").textContent=
+  tab==="taps"?"Najwięcej tapów":"Najwięcej monet";
+
+ $("rows").innerHTML=results.length
+  ?results.map((u,i)=>`
+   <div class="rank">
+    <span class="num">${i+1}</span>
+    <strong>${u.nickname.replace(/[<>&"]/g,"")}</strong>
+    <b>${Number(u[tab]).toLocaleString("pl-PL")}
+    ${tab==="taps"?"TAP":"MON"}</b>
+   </div>
+  `).join("")
+  :'<p class="notice">Brak wyników.</p>';
+}
+
+async function load(){
+ const api=localStorage.getItem("KSAW_API_URL");
+
+ if(!api)return;
+
+ try{
+  const response=await fetch(
+   api.replace(/\/$/,"")+
+   "/api/rankings?month="+$("month").value,
+   {cache:"no-store"}
+  );
+
+  if(!response.ok)throw new Error("API error");
+
+  const result=await response.json();
+
+  const users=Array.isArray(result)
+   ?result
+   :(result.users||result.rankings||[]);
+
+  data=users.map(x=>({
+   nickname:x.nickname||x.username||x.name||"Anonim",
+   taps:Number(x.taps??x.likes??0),
+   coins:Number(x.coins??x.diamonds??0)
+  }));
+
+  $("status").textContent="API ONLINE";
+  $("notice").hidden=true;
+
+  $("updated").textContent=
+   "Aktualizacja: "+new Date().toLocaleTimeString("pl-PL");
+
+  render();
+
+ }catch(error){
+  $("notice").textContent=
+   "Nie można połączyć z API. Wyświetlane są dane demonstracyjne.";
+ }
+}
+
+$("taps").onclick=()=>{
+ tab="taps";
+ $("taps").classList.add("active");
+ $("coins").classList.remove("active");
+ render();
+};
+
+$("coins").onclick=()=>{
+ tab="coins";
+ $("coins").classList.add("active");
+ $("taps").classList.remove("active");
+ render();
+};
+
+$("query").oninput=render;
+$("refresh").onclick=load;
+$("month").onchange=load;
+
+render();
+setInterval(load,60000);
+
+if("serviceWorker" in navigator){
+ navigator.serviceWorker.register("./sw.js").catch(()=>{});
+}
+</script>
+</body>
 </html>
